@@ -39,6 +39,39 @@ if 'DJANGO_ADMINS' in os.environ:
     # Environment variable in the form DJANGO_ADMINS="First Last,username@example.com;First Last 2,username2@example.com"
     ADMINS = [admin.split(',') for admin in os.environ.get('DJANGO_ADMINS').split(';')]
 
+# Error reporting to GlitchTip (Sentry-compatible). Replaces emailing admins, which
+# produced hundreds of thousands of mails during scanner storms. Without a DSN
+# nothing is initialised. The SDK's default transport rate limiting is kept (it
+# honours GlitchTip's 429s).
+import sentry_sdk
+from django.core.exceptions import SuspiciousOperation
+from django.http import Http404
+from sentry_sdk.integrations.django import DjangoIntegration
+from sentry_sdk.integrations.logging import ignore_logger
+
+
+def _before_send(event, hint):
+    # Drop 404/400-class scanner noise: Http404 and SuspiciousOperation
+    # (which includes DisallowedHost) are answered with 404/400, not 500.
+    exc_info = hint.get('exc_info')
+    if exc_info and isinstance(exc_info[1], (Http404, SuspiciousOperation)):
+        return None
+    return event
+
+
+ignore_logger('django.security.DisallowedHost')
+
+_sentry_dsn = os.environ.get('GLITCHTIP_DSN') or os.environ.get('SENTRY_DSN')
+if _sentry_dsn:
+    sentry_sdk.init(
+        dsn=_sentry_dsn,
+        integrations=[DjangoIntegration()],
+        environment=os.environ.get('ENV', 'prd'),
+        send_default_pii=False,
+        traces_sample_rate=0,
+        before_send=_before_send,
+    )
+
 SERVER_EMAIL = os.environ.get('SERVER_EMAIL', 'photonix-website@localhost')
 DEFAULT_FROM_EMAIL = os.environ.get('DEFAULT_FROM_EMAIL', 'webmaster@localhost')
 EMAIL_HOST = os.environ.get('EMAIL_HOST', None)
