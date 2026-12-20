@@ -13,6 +13,12 @@ https://docs.djangoproject.com/en/2.2/ref/settings/
 import os
 from pathlib import Path
 
+import sentry_sdk
+from django.core.exceptions import SuspiciousOperation
+from django.http import Http404
+from sentry_sdk.integrations.django import DjangoIntegration
+from sentry_sdk.integrations.logging import ignore_logger
+
 # Build paths inside the project like this: os.path.join(BASE_DIR, ...)
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
@@ -43,18 +49,13 @@ if 'DJANGO_ADMINS' in os.environ:
 # produced hundreds of thousands of mails during scanner storms. Without a DSN
 # nothing is initialised. The SDK's default transport rate limiting is kept (it
 # honours GlitchTip's 429s).
-import sentry_sdk
-from django.core.exceptions import SuspiciousOperation
-from django.http import Http404
-from sentry_sdk.integrations.django import DjangoIntegration
-from sentry_sdk.integrations.logging import ignore_logger
 
 
 def _before_send(event, hint):
     # Drop 404/400-class scanner noise: Http404 and SuspiciousOperation
     # (which includes DisallowedHost) are answered with 404/400, not 500.
     exc_info = hint.get('exc_info')
-    if exc_info and isinstance(exc_info[1], (Http404, SuspiciousOperation)):
+    if exc_info and isinstance(exc_info[1], Http404 | SuspiciousOperation):
         return None
     return event
 
@@ -147,10 +148,10 @@ WSGI_APPLICATION = 'project.wsgi.application'
 
 DATABASES = {
     'default': {
-        'ENGINE':   'django.db.backends.postgresql',
-        'HOST':     os.environ.get('POSTGRES_HOST', '127.0.0.1'),
-        'NAME':     os.environ.get('POSTGRES_DB', 'photonix_website'),
-        'USER':     os.environ.get('POSTGRES_USER', 'postgres'),
+        'ENGINE': 'django.db.backends.postgresql',
+        'HOST': os.environ.get('POSTGRES_HOST', '127.0.0.1'),
+        'NAME': os.environ.get('POSTGRES_DB', 'photonix_website'),
+        'USER': os.environ.get('POSTGRES_USER', 'postgres'),
         'PASSWORD': os.environ.get('POSTGRES_PASSWORD', 'password'),
     }
 }
