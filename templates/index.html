@@ -73,6 +73,7 @@
       <li><strong>Style</strong> — Trained on an image dataset labelled according to artistic styles such as geometric, minimalist, noir. This is quite a curious tool to play with and might bring some serendipitous results.</li>
       <li><strong>Color</strong> — Starting with a simple palette, it finds the nearest color for each part of an image. The area of the each color within an image is used to calculate a significance weighting for each.</li>
       <li><strong>Location</strong> — Currently works off GPS data that cameras and phones often produce. A built-in map of the world allows it to determine country and nearest big city to tag it with. We aim to look at more intelligent feature recognition possibilities in future for photos that aren’t GPS tagged.</li>
+      <li><strong>Semantic search</strong> — Search your collection in natural language (such as “dog on a beach at sunset”) using a local CLIP model. Optional per library so you only download the model if you want it.</li>
     </ul>
     <p>You can read more details of our algorithms in the <a href="/docs/developer/image_analysis/">image analysis documentation</a>.</p>
 
@@ -100,19 +101,10 @@
     <p>We use a framework called Django that means we’re not reinventing code to do things like authentication and authorization, improving security. All users will be able to use the full photo management features for searching and, if they have write permissions, the ability to tag and create albums.</p>
     <p>You can find <a href="/docs/users_libraries/">instructions on creating libraries and users</a> in our documentation</p>
 
-    <h3>Sharing online</h3>
-    <p>We believe sharing should be easy and quick, whether it’s a single photo you want to send to your parents or whole photo albums you have prepared for a client shoot (e.g. a wedding). Unlike software such as Magix Photo Manager and Movavi Photo Manager, Photonix is built to be online.</p>
-    <p>Being online also comes with its own concerns around security and privacy. Your image files are very important and should be protected at all cost. We have experience building apps which handle sensitive user data and we make this the number one priority with everything we build. This is in contrast to some services that treat it as an afterthought.</p>
-    <p>We want to do this right and gain your trust, providing transparency about our procedures to security experts, developers and  technically-minded journalists. This is one of the reasons that Photonix is open source — we’re so confident in our code that we’re happy for anyone to take a look.</p>
-    <p>We hope you’ll understand how seriously we take this and will bear with us until the feature is fully ready. Please sign up to the mailing list to be updated when this is ready.</p>
-
     <h3>Presentations and slideshows</h3>
     <p>It’s important to be able to show your images to people and guide them through your story and there are several scenarios where you may want to do this. Say you are at your home or the home of a family member, the living room TV is likely to be the biggest and best screen to use — if only it was convenient. Perhaps you are discussing your photos with a client and want to quickly present to them. These are a couple of experiences that we believe should be better.</p>
     <p>The dual-screen scenario inspires a lot of creative ideas for us. Your phone could be controlling a TV via an app whilst still allowing you to search for the next photo. A client could be viewing a photo you just sent them in their web browser while you’re deciding on the next one to show.</p>
     <p>It could be a very fluid and engaging experience. It will take a while for us to connect all these different technologies into a seamless experience but hopefully you can see the benefit.</p>
-
-    <h3>Videos</h3>
-    <p>We aim to add limited support for video files soon but right now, we’re trying to do the best job we can for photographers.</p>
 
   </section>
 

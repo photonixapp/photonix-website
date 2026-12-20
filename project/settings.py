@@ -13,6 +13,12 @@ https://docs.djangoproject.com/en/2.2/ref/settings/
 import os
 from pathlib import Path
 
+import sentry_sdk
+from django.core.exceptions import SuspiciousOperation
+from django.http import Http404
+from sentry_sdk.integrations.django import DjangoIntegration
+from sentry_sdk.integrations.logging import ignore_logger
+
 # Build paths inside the project like this: os.path.join(BASE_DIR, ...)
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
@@ -28,13 +34,47 @@ DEBUG = os.environ.get('ENV', 'prd') != 'prd'
 
 ALLOWED_HOSTS = ['*']
 
+# Without SITE_ID the sites framework resolves the current Site from the
+# request's Host header, and the redirects middleware then raises
+# Site.DoesNotExist on every 404 for any host missing from django_site.
+SITE_ID = 1
+
 SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
 
 if 'DJANGO_ADMINS' in os.environ:
     # Environment variable in the form DJANGO_ADMINS="First Last,username@example.com;First Last 2,username2@example.com"
     ADMINS = [admin.split(',') for admin in os.environ.get('DJANGO_ADMINS').split(';')]
 
-SERVER_EMAIL = 'photonix-website@localhost'
+# Error reporting to GlitchTip (Sentry-compatible). Replaces emailing admins, which
+# produced hundreds of thousands of mails during scanner storms. Without a DSN
+# nothing is initialised. The SDK's default transport rate limiting is kept (it
+# honours GlitchTip's 429s).
+
+
+def _before_send(event, hint):
+    # Drop 404/400-class scanner noise: Http404 and SuspiciousOperation
+    # (which includes DisallowedHost) are answered with 404/400, not 500.
+    exc_info = hint.get('exc_info')
+    if exc_info and isinstance(exc_info[1], Http404 | SuspiciousOperation):
+        return None
+    return event
+
+
+ignore_logger('django.security.DisallowedHost')
+
+_sentry_dsn = os.environ.get('GLITCHTIP_DSN') or os.environ.get('SENTRY_DSN')
+if _sentry_dsn:
+    sentry_sdk.init(
+        dsn=_sentry_dsn,
+        integrations=[DjangoIntegration()],
+        environment=os.environ.get('ENV', 'prd'),
+        send_default_pii=False,
+        traces_sample_rate=0,
+        before_send=_before_send,
+    )
+
+SERVER_EMAIL = os.environ.get('SERVER_EMAIL', 'photonix-website@localhost')
+DEFAULT_FROM_EMAIL = os.environ.get('DEFAULT_FROM_EMAIL', 'webmaster@localhost')
 EMAIL_HOST = os.environ.get('EMAIL_HOST', None)
 EMAIL_PORT = os.environ.get('EMAIL_PORT', None)
 EMAIL_HOST_USER = os.environ.get('EMAIL_HOST_USER', None)
@@ -145,9 +185,9 @@ TIME_ZONE = 'Europe/London'
 
 USE_I18N = True
 
-USE_L10N = True
-
 USE_TZ = True
+
+DEFAULT_AUTO_FIELD = 'django.db.models.AutoField'
 
 
 # Static files (CSS, JavaScript, Images)
@@ -164,22 +204,26 @@ MATOMO_TOKEN_AUTH = os.environ.get('MATOMO_TOKEN_AUTH')
 
 THUMBNAIL_HIGH_RESOLUTION = True
 
-MARKDOWNIFY_WHITELIST_TAGS = [
-    'a',
-    'abbr',
-    'acronym',
-    'b',
-    'blockquote',
-    'em',
-    'i',
-    'li',
-    'ol',
-    'p',
-    'strong',
-    'ul',
-    'h2',
-    'h3',
-    'h4',
-    'h5',
-]
-MARKDOWNIFY_BLEACH = False
+MARKDOWNIFY = {
+    'default': {
+        'BLEACH': False,
+        'WHITELIST_TAGS': [
+            'a',
+            'abbr',
+            'acronym',
+            'b',
+            'blockquote',
+            'em',
+            'i',
+            'li',
+            'ol',
+            'p',
+            'strong',
+            'ul',
+            'h2',
+            'h3',
+            'h4',
+            'h5',
+        ],
+    },
+}
