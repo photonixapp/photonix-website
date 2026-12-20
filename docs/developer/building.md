@@ -17,13 +17,24 @@ More details about the buildx process can be read further down in the [Cross-com
 
 ## Native Architecture Docker Image
 
-From the cloned respository you should be able to run the following to build for the current architecture:
+From the cloned repository you should be able to run the following to build for the current architecture:
 
     make build-prd
 
 To run the production image run the following:
 
     make start-prd
+
+### Optional ML sidecar image (`photonixapp/photonix-ml`)
+
+If you want to run image analysis in a separate container (see [Installing](../installing.md#running-image-analysis-in-a-separate-container-optional)), the ML sidecar has its own Dockerfile (`docker/Dockerfile.ml`) that builds only the Python backend and classifier processors — no Node/UI build and no nginx web tier.
+
+To build it for the current architecture:
+
+    make build-ml
+    # equivalent to: DOCKER_BUILDKIT=1 docker build -f docker/Dockerfile.ml -t photonix-ml .
+
+`DOCKER_BUILDKIT=1` is required because `docker/Dockerfile.ml` uses `RUN --mount=type=secret` for optional PyPI cache upload credentials.
 
 
 ## Cross-compiled Docker Images
@@ -77,11 +88,15 @@ You can then start building for your desired architecture, setting `--platform` 
 
     docker buildx build --platform linux/amd64,linux/arm/v7,linux/arm64 --tag photonixapp/photonix --push -f docker/Dockerfile.prd .
 
-Buildx uses a different storage backed to standard Docker so build images will not display when running the `docker images` command and cannot be easily run. For this reason it is recommended to be logged in with `docker login` and push at the same time (`--push` in the shown command). You can change the tag to upload to your personal Docker Hub account by changing `--tag YOUR_USERNAME/photonix` in the command above.
+To build and push the optional ML sidecar image across architectures:
+
+    docker buildx build --platform linux/amd64,linux/arm/v7,linux/arm64 --tag photonixapp/photonix-ml --push -f docker/Dockerfile.ml .
+
+Buildx uses a different storage backend to standard Docker so build images will not display when running the `docker images` command and cannot be easily run. For this reason it is recommended to be logged in with `docker login` and push at the same time (`--push` in the shown command). You can change the tag to upload to your personal Docker Hub account by changing `--tag YOUR_USERNAME/photonix` in the command above.
 
 ### Upgrading and caching Python packages
 
-For users upgrading Python dependencies, some packages with C extensions (e.g. Numpy and Matplotlib) will need compiling for ARM architectures which takes a long time. These packages can be automatically uploaded to our custom PyPI server to speed up future builds. You'll need write access to the PyPI server and specify authentication credentials with `--build-ags` as shown below.
+For users upgrading Python dependencies, some packages with C extensions (e.g. Numpy and Matplotlib) will need compiling for ARM architectures which takes a long time. These packages can be automatically uploaded to our custom PyPI server to speed up future builds. You'll need write access to the PyPI server and specify authentication credentials with `--build-arg` as shown below.
 
     docker buildx build --platform linux/amd64,linux/arm/v7,linux/arm64 --tag photonixapp/photonix --push -f docker/Dockerfile.prd --build-arg PYPI_UPLOAD_USERNAME=YOUR_USERNAME --build-arg PYPI_UPLOAD_PASSWORD=YOUR_PASSWORD .
 
