@@ -38,6 +38,33 @@
           ]
         }
       ]
+    },
+    "20260719": {
+      "files": [
+        {
+          "filename": "object_backbone.onnx.xz",
+          "sha256": "c8ea13aa6ec3fced3e473c6728f94c89c09316ca9fcb5bbe58e51aeb4eb81672",
+          "locations": [
+            "https://epixstudios.co.uk/filer/canonical/1797834233/364/"
+          ],
+          "decompress": true
+        },
+        {
+          "filename": "object_anchors.npy.xz",
+          "sha256": "5a377d186d390b7baf56cdc2f072d1083827206a693c8c36b53ea08a0ac47fbd",
+          "locations": [
+            "https://epixstudios.co.uk/filer/canonical/1797834219/363/"
+          ],
+          "decompress": true
+        },
+        {
+          "filename": "oid_v4_label_map.pbtxt",
+          "sha256": "49147a2f9864544a89708f37492d216fbeaa30b2b4b0bb2f967b6d7a851cec32",
+          "locations": [
+            "https://epixstudios.co.uk/filer/canonical/1562587093/9/"
+          ]
+        }
+      ]
     }
   },
   "style": {
@@ -49,6 +76,25 @@
           "locations": [
             "https://epixstudios.co.uk/filer/canonical/1562587365/11/"
           ]
+        },
+        {
+          "filename": "labels.txt",
+          "sha256": "b9336a342ce3a93d7013f5c90d428bc6b8113cc0cec33ce382037099f429225e",
+          "locations": [
+            "https://epixstudios.co.uk/filer/canonical/1562587398/12/"
+          ]
+        }
+      ]
+    },
+    "20260719": {
+      "files": [
+        {
+          "filename": "style.onnx.xz",
+          "sha256": "bc150cb9b6f868a360ceaec247281b0bd18d8d0685a272dfb10576ad9c2b8375",
+          "locations": [
+            "https://epixstudios.co.uk/filer/canonical/1797834240/365/"
+          ],
+          "decompress": true
         },
         {
           "filename": "labels.txt",
@@ -88,6 +134,34 @@
           "decompress": true
         }
       ]
+    },
+    "20260719": {
+      "files": [
+        {
+          "filename": "TM_WORLD_BORDERS-0.3.dbf.xz",
+          "sha256": "f4b57e1dcb48c142b52ed5aabe661c568691e45683b4f0400b535a44c53a3991",
+          "locations": [
+            "https://epixstudios.co.uk/filer/canonical/1562587554/13/"
+          ],
+          "decompress": true
+        },
+        {
+          "filename": "TM_WORLD_BORDERS-0.3.shp.xz",
+          "sha256": "5da77c0ffad5338935e872435cb4884741e9e527266cc7e27533f9d59c656122",
+          "locations": [
+            "https://epixstudios.co.uk/filer/canonical/1562587630/14/"
+          ],
+          "decompress": true
+        },
+        {
+          "filename": "cities.bin.xz",
+          "sha256": "f95811193af4ddd9f5aacd7ee14d0401059062c7ee4a7803f0dfe6ca3a81402e",
+          "locations": [
+            "https://epixstudios.co.uk/filer/canonical/1797834248/366/"
+          ],
+          "decompress": true
+        }
+      ]
     }
   },
   "face": {
@@ -106,6 +180,64 @@
           "sha256": "734333638ab9d24ef66b16da31e100d8728fb4862bc0ef49c7d30db6ac6b8118",
           "locations": [
             "https://epixstudios.co.uk/filer/canonical/1622275807/180/"
+          ],
+          "decompress": true
+        }
+      ]
+    },
+    "20260719": {
+      "files": [
+        {
+          "filename": "det_500m.onnx.xz",
+          "sha256": "0f8e4032c2209105cc1fba7e642a6e3b3f611ac258e670f04a506737a3db3d1f",
+          "locations": [
+            "https://epixstudios.co.uk/filer/canonical/1797834256/367/"
+          ],
+          "decompress": true
+        },
+        {
+          "filename": "w600k_mbf.onnx.xz",
+          "sha256": "a038797fd271188ced7db7b0cf23995812dfa0eddf5951398d4b0dcb85091653",
+          "locations": [
+            "https://epixstudios.co.uk/filer/canonical/1797834256/368/"
+          ],
+          "decompress": true
+        }
+      ]
+    }
+  },
+  "clip": {
+    "20260719": {
+      "files": [
+        {
+          "filename": "visual.int8.onnx.xz",
+          "sha256": "f04f2fd0df4147b89c6d40305db6c127f4b6cfbd894112c67cb704caa65d44fb",
+          "locations": [
+            "https://epixstudios.co.uk/filer/canonical/1797834274/371/"
+          ],
+          "decompress": true
+        },
+        {
+          "filename": "textual.onnx.xz",
+          "sha256": "323bb52ae5f5cae733f8cd9ce12e37c645e6f38e19e40d83d34fc398bacef9c9",
+          "locations": [
+            "https://epixstudios.co.uk/filer/canonical/1797834278/372/"
+          ],
+          "decompress": true
+        },
+        {
+          "filename": "vocab.json.xz",
+          "sha256": "bedf576757d2bddd972c90784267945f2bf81ee4437fb028b1fb229bd1fcf2c1",
+          "locations": [
+            "https://epixstudios.co.uk/filer/canonical/1797834269/369/"
+          ],
+          "decompress": true
+        },
+        {
+          "filename": "merges.txt.xz",
+          "sha256": "bb3bd7b9683c0ca644182a14e8b174c49bcbe8f9e2c57c94be1da1a9ce014f54",
+          "locations": [
+            "https://epixstudios.co.uk/filer/canonical/1797834269/370/"
           ],
           "decompress": true
         }
