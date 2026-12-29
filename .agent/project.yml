@@ -1,0 +1,36 @@
+# Configuration for the ticket and plan skills (Epix skills library: skill://epix/tracker, project-config.md)
+
+tracker:
+  type: github
+  repo: photonixapp/photonix-website
+  board_owner: photonixapp
+  board_title: "Kanban"               # shared with photonixapp/photonix
+
+forge:
+  type: github
+  repo: photonixapp/photonix-website
+  reviewer: damianmoore
+
+conventions:
+  lint_command: "ruff check --fix <files> && ruff format <files>"   # Python only; CI runs both on main
+  test_notes: "The repo has no automated tests. Check a change by loading the pages it touches: the site on port 8880, and docs/ with the live-reloading MkDocs server on port 8001 (the /docs/ pages on 8880 are built into the image). In an agent platform session use the branch's env (env_up) and its preview hosts."
+
+agents:
+  implement_model: sonnet
+
+deploy:
+  released_by: founder                # merging to main deploys photonix.org (.github/workflows/ci.yml)
+
+# How agent platform sessions run the dev stack in the branch's env pod.
+env:
+  compose_files: [docker-compose.yml, docker-compose.agent.yml]
+  up: scripts/env-up.sh
+  down: docker compose -f docker-compose.yml -f docker-compose.agent.yml down
+  services:
+    postgres: {}
+    redis: {}
+    website:                          # runserver and mkdocs reload by themselves
+      restart: ['system/**', '**/migrations/**']
+      rebuild: ['requirements.txt', 'Dockerfile']
+  sync_ignore:
+    - volumes/

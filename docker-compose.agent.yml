@@ -1,0 +1,42 @@
+# Overrides for agent platform env pods (.agent/project.yml env): no outgoing email, Patreon or
+# Mattermost, mounts only for folders in the repo, and data in named volumes.
+services:
+  website:
+    depends_on:                     # run.sh migrates once and doesn't wait for a new database
+      postgres:
+        condition: service_healthy
+    volumes: !override
+      - ./blog:/srv/blog
+      - ./docs:/srv/docs
+      - ./docs-theme:/srv/docs-theme
+      - ./faqs:/srv/faqs
+      - ./mailinglist:/srv/mailinglist
+      - ./mkdocs.yml:/srv/mkdocs.yml
+      - ./project:/srv/project
+      - ./static:/srv/static
+      - ./system:/srv/system
+      - ./templates:/srv/templates
+      - ./testimonials:/srv/testimonials
+      - ./utils:/srv/utils
+      - media:/srv/media
+    environment:
+      EMAIL_HOST: localhost
+      EMAIL_HOST_USER: ''
+      EMAIL_HOST_PASSWORD: ''
+      PATREON_CLIENT_ID: ''
+      PATREON_CLIENT_SECRET: ''
+      PATREON_ACCESS_TOKEN: ''
+      PATREON_REFRESH_TOKEN: ''
+      MATTERMOST_WEBHOOK_URL: ''
+
+  postgres:
+    healthcheck:
+      test: pg_isready -h 127.0.0.1 -U postgres -d photonix_website
+      interval: 2s
+      retries: 60
+    volumes: !override
+      - postgres_data:/var/lib/postgresql/data
+
+volumes:
+  media:
+  postgres_data:
